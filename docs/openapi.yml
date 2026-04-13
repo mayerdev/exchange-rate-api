@@ -1,0 +1,83 @@
+openapi: 3.1.0
+info:
+  title: Exchange Rate API
+  version: 1.0.0
+
+servers:
+  - url: http://localhost:3000
+
+paths:
+  /{base}/{quote}:
+    get:
+      summary: Get exchange rate
+      parameters:
+        - name: base
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: '^[A-Z]{3}$'
+          example: USD
+        - name: quote
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: '^[A-Z]{3}$'
+          example: EUR
+      responses:
+        '200':
+          description: Exchange rate returned successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  base:
+                    type: string
+                    example: USD
+                  quote:
+                    type: string
+                    example: EUR
+                  rate:
+                    type: number
+                    format: double
+                    example: 0.9013
+                required:
+                  - base
+                  - quote
+                  - rate
+        '400':
+          description: Unsupported currency code
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: 'unsupported currency code: XYZ'
+        '502':
+          description: Upstream API error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                invalid_key:
+                  value:
+                    error: 'api error: invalid-key'
+                quota_reached:
+                  value:
+                    error: 'api error: quota-reached'
+                unavailable:
+                  value:
+                    error: 'upstream unavailable: ...'
+
+components:
+  schemas:
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
