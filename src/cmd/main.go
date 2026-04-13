@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/gofiber/fiber/v3"
+	"github.com/gofiber/fiber/v3/middleware/cors"
 	"github.com/nats-io/nats.go"
 	"github.com/rs/zerolog"
 	"github.com/rs/zerolog/log"
@@ -52,6 +53,13 @@ func main() {
 	default:
 		h := handler.NewHandler(ratesService)
 		app := fiber.New()
+
+		app.Use(cors.New(cors.Config{
+			AllowOrigins: []string{"*"},
+			AllowHeaders: []string{"Content-Type", "Authorization", "X-Requested-With", "X-CSRF-Token", "Accept", "Accept-Language", "Accept-Encoding", "X-Flow-UUID", "X-Idempotency-Key"},
+			AllowMethods: []string{"GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"},
+		}))
+
 		app.Get("/:base/:quote", h.GetRate)
 
 		go func() {
